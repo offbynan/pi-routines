@@ -1,0 +1,7 @@
+test/
+docs/
+vitest.config.ts
+tsconfig.json
+.gitignore
+.DS_Store
+*.tgz
