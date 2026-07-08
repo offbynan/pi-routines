@@ -145,6 +145,14 @@ Mirrors Claude Code's jitter logic:
 - **Session tasks**: in-memory `Map` — created by `/loop` or `cron_create` with `type: "session"`. Cleaned up on shutdown.
 - **Lock file**: `.pi/scheduled_tasks.lock` — `{ pid, sessionId, acquiredAt }`. Probed every 5s by non-owners.
 
+## Debugging
+
+Scheduler lifecycle logging (lock acquired/lost, task pruning, task firing) is silent by default. Set `PI_ROUTINES_DEBUG` to any non-empty value to print it:
+
+```bash
+PI_ROUTINES_DEBUG=1 pi
+```
+
 ## Testing
 
 ```bash

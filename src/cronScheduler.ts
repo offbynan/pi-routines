@@ -14,6 +14,16 @@ import { CronTasksLock } from "./cronTasksLock.ts";
 const CHECK_INTERVAL_MS = 1000;
 
 /**
+ * Debug-only logger. Scheduler lifecycle messages (lock acquired/lost, pruning,
+ * firing) are noise in normal use — they only print when PI_ROUTINES_DEBUG is set.
+ */
+const debugLog = (...args: unknown[]): void => {
+  if (process.env.PI_ROUTINES_DEBUG) {
+    console.log(...args);
+  }
+};
+
+/**
  * Default jitter config (hardcoded from Claude Code's GrowthBook defaults).
  *
  * - Recurring tasks get forward jitter: 10% of interval, max 15 minutes
@@ -69,7 +79,7 @@ export class CronScheduler {
     // Prune expired recurring tasks on startup
     const pruned = this.store.pruneExpired();
     if (pruned.length > 0) {
-      console.log(
+      debugLog(
         `[pi-routines] Pruned ${pruned.length} expired recurring task(s)`,
       );
     }
@@ -90,12 +100,12 @@ export class CronScheduler {
     // Start lock lifecycle
     this.lock.start({
       onAcquired: () => {
-        console.log("[pi-routines] Acquired scheduler lock");
+        debugLog("[pi-routines] Acquired scheduler lock");
         this.startPolling();
         this.startWatcher();
       },
       onLost: () => {
-        console.log("[pi-routines] Lost scheduler lock");
+        debugLog("[pi-routines] Lost scheduler lock");
         this.stopPolling();
         this.stopWatcher();
       },
@@ -164,7 +174,7 @@ export class CronScheduler {
       });
     } catch (err) {
       // Watcher setup can fail if the file/dir doesn't exist yet — that's OK
-      console.log("[pi-routines] File watcher setup deferred (file not yet created)");
+      debugLog("[pi-routines] File watcher setup deferred (file not yet created)");
     }
   }
 
@@ -250,7 +260,7 @@ export class CronScheduler {
   }
 
   private fireTask(task: ScheduledTask, now: Date): void {
-    console.log(`[pi-routines] Firing task: ${task.name} (${task.id})`);
+    debugLog(`[pi-routines] Firing task: ${task.name} (${task.id})`);
 
     // Update last run time
     this.store.updateTask(task.id, {

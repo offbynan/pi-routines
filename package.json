@@ -1,6 +1,6 @@
 {
   "name": "pi-routines",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Cron scheduling system for pi — port of Claude Code's internal scheduler",
   "license": "MIT",
   "type": "module",
@@ -28,7 +28,9 @@
     "LICENSE"
   ],
   "pi": {
-    "extensions": ["src/index.ts"]
+    "extensions": [
+      "src/index.ts"
+    ]
   },
   "scripts": {
     "test": "vitest run",
