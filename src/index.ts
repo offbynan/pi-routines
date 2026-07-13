@@ -29,15 +29,18 @@ const extension: ExtensionFactory = (pi: ExtensionAPI) => {
   // Register commands
   registerLoopCommand(pi, getScheduler, getSessionId);
 
-  pi.on("session_start", (event, ctx) => {
-    // Generate a fresh session ID for each session
-    sessionId = `session_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-
-    // Stop any existing scheduler (e.g., on reload)
+  pi.on("session_start", (_event, ctx) => {
+    // Stop any existing scheduler before reevaluating the replacement session.
     if (scheduler) {
       scheduler.stop();
+      scheduler = null;
     }
 
+    // Scheduled task files contain project-controlled prompts. Never discover,
+    // read, or execute them until Pi has trusted the current project.
+    if (!ctx.isProjectTrusted()) return;
+
+    sessionId = `session_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
     scheduler = new CronScheduler({
       cwd: ctx.cwd,
       sessionId,

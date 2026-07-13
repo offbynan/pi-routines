@@ -42,7 +42,7 @@
     "typebox": "^1.1.38"
   },
   "peerDependencies": {
-    "@earendil-works/pi-coding-agent": ">=0.78.0"
+    "@earendil-works/pi-coding-agent": ">=0.79.1"
   },
   "peerDependenciesMeta": {
     "@earendil-works/pi-coding-agent": {
@@ -50,7 +50,7 @@
     }
   },
   "devDependencies": {
-    "@earendil-works/pi-coding-agent": "^0.78.1",
+    "@earendil-works/pi-coding-agent": "^0.80.6",
     "typescript": "^5.7.0",
     "vitest": "^4.1.8"
   }
